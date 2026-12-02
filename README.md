@@ -78,6 +78,8 @@ Please report browser problems or suggest gameplay ideas through [GitHub Issues]
 
 2048³ is inspired by Gabriele Cirulli’s MIT-licensed [2048](https://github.com/gabrielecirulli/2048), and its visual palette is adapted from that project. This project is not affiliated with or endorsed by Gabriele Cirulli or the original 2048 project.
 
+Cirulli [credits 1024 and Saming’s 2048](https://github.com/gabrielecirulli/2048#readme) as predecessors of his game, and notes that 2048 was indirectly inspired by [Threes](https://asherv.com/threes/). I’m grateful to those creators for the games that led to this experiment.
+
 Clear Sans is bundled under the Apache License 2.0; its license is included at [assets/ClearSans-LICENSE.txt](assets/ClearSans-LICENSE.txt).
 
 This project was built with help from Codex.
