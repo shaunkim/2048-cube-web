@@ -78,6 +78,7 @@ export type GameStatus = 'playing' | 'gameOver';
 export type ScoreMultiplier = 1 | 2 | 4 | 8;
 
 export interface GameState {
+  readonly tutorialRun?: number;
   readonly schemaVersion: 1;
   readonly faces: Readonly<Record<FaceId, BoardState>>;
   readonly mode: GameMode;

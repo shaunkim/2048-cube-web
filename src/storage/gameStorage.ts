@@ -169,6 +169,9 @@ function asGameState(value: unknown): GameState | null {
     status: value.status,
     victoryReached: value.victoryReached,
     turn: value.turn,
+    ...([1, 2, 3].includes(Number(value.tutorialRun)) && typeof value.tutorialRun === 'number'
+      ? { tutorialRun: value.tutorialRun }
+      : {}),
   };
 }
 
@@ -218,7 +221,8 @@ export async function loadGameData(
   fallbackGame: GameState,
 ): Promise<LoadedGameData> {
   const stored = await store.getItem(STORAGE_KEY);
-  if (stored === null) return createFreshDocument(fallbackGame);
+  // Only a genuinely new browser starts the tutorial; legacy saves stay quiet.
+  if (stored === null) return createFreshDocument({ ...fallbackGame, tutorialRun: 1 });
 
   let parsed: unknown;
   try {

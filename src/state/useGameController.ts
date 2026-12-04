@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { applyGlobalMove, normalizeSingleModeGame, startGame } from '../game/coordinator';
 import type {
   GamePreferences,
+  FaceId,
   GameState,
   GlobalDirection,
   GlobalTurnResult,
@@ -28,6 +29,7 @@ export interface GameControllerDependencies {
 }
 
 export interface GameControllerApi {
+  readonly hintedFaces?: readonly FaceId[];
   readonly game: GameState;
   readonly records: ScoreRecords;
   readonly preferences: GamePreferences;
@@ -78,6 +80,8 @@ export function useGameController(
   const [animation, setAnimation] = useState<GlobalTurnResult | null>(null);
   const [celebration, setCelebration] = useState<GlobalTurnResult | null>(null);
   const [invalidMoveCount, setInvalidMoveCount] = useState(0);
+  const [hintedFaces, setHintedFaces] = useState<readonly FaceId[]>([]);
+  const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const gameRef = useRef(game);
   const recordsRef = useRef(records);
@@ -144,6 +148,7 @@ export function useGameController(
 
     return () => {
       disposed = true;
+      if (hintTimer.current !== null) clearTimeout(hintTimer.current);
       if (timerRef.current !== null) clearTimeout(timerRef.current);
       if (celebrationTimerRef.current !== null) clearTimeout(celebrationTimerRef.current);
     };
@@ -169,6 +174,17 @@ export function useGameController(
       }
 
       const nextRecords = updateScoreRecords(recordsRef.current, result.state);
+      if (hintTimer.current !== null) clearTimeout(hintTimer.current);
+      if (result.state.tutorialRun && result.state.turn <= 10) {
+        setHintedFaces(
+          result.faces
+            .map((event) => event.face)
+            .filter((face) => !result.state.faces[face].frozen),
+        );
+        hintTimer.current = setTimeout(() => setHintedFaces([]), 250);
+      } else {
+        setHintedFaces([]);
+      }
       const document: StoredDocumentV1 = {
         version: 1,
         activeRun: result.state,
@@ -207,7 +223,13 @@ export function useGameController(
   const restart = useCallback((): void => {
     if (!hydratedRef.current) return;
 
-    const nextGame = startGame('continue', resolvedDependencies.random, resolvedDependencies.ids);
+    const current = gameRef.current.tutorialRun;
+    const nextGame = {
+      ...startGame('continue', resolvedDependencies.random, resolvedDependencies.ids),
+      ...(current && current < 3 ? { tutorialRun: current + 1 } : {}),
+    };
+    if (hintTimer.current !== null) clearTimeout(hintTimer.current);
+    setHintedFaces([]);
     const document: StoredDocumentV1 = {
       version: 1,
       activeRun: nextGame,
@@ -229,6 +251,7 @@ export function useGameController(
   }, [clearAnimationLock, resolvedDependencies, save]);
 
   return {
+    hintedFaces,
     game,
     records,
     preferences,

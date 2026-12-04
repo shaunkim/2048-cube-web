@@ -5,6 +5,7 @@ import { DEFAULT_CUBE_VIEWPORT } from '../geometry/cubeGeometry';
 import { FaceGrid } from './FaceGrid';
 
 export interface CubeBoardProps {
+  readonly hintedFaces?: readonly FaceId[];
   readonly state: GameState;
   readonly animation?: GlobalTurnResult | null;
   readonly celebration?: GlobalTurnResult | null;
@@ -17,6 +18,7 @@ function eventFor(animation: GlobalTurnResult | null | undefined, face: FaceId) 
 
 export function CubeBoard({
   state,
+  hintedFaces,
   animation,
   celebration,
   forceFullColor = false,
@@ -31,6 +33,7 @@ export function CubeBoard({
     >
       <FaceGrid
         face="top"
+        hinted={!!hintedFaces?.includes('top')}
         board={state.faces.top}
         event={eventFor(animation, 'top')}
         celebrationEvent={eventFor(celebration, 'top')}
@@ -38,6 +41,7 @@ export function CubeBoard({
       />
       <FaceGrid
         face="left"
+        hinted={!!hintedFaces?.includes('left')}
         board={state.faces.left}
         event={eventFor(animation, 'left')}
         celebrationEvent={eventFor(celebration, 'left')}
@@ -45,6 +49,7 @@ export function CubeBoard({
       />
       <FaceGrid
         face="right"
+        hinted={!!hintedFaces?.includes('right')}
         board={state.faces.right}
         event={eventFor(animation, 'right')}
         celebrationEvent={eventFor(celebration, 'right')}

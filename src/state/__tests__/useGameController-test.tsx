@@ -55,6 +55,45 @@ it('preserves input callback identity while using the latest run after restart',
   expect(result.current.move).toBe(move);
 });
 
+it('keeps tutorial run numbers across reload and retires them after three starts', async () => {
+  const store = memoryStore();
+  const mount = () => renderHook(() => useGameController({ store }));
+  const first = mount();
+  await waitForHydration(first.result);
+  expect(first.result.current.game.tutorialRun).toBe(1);
+  await act(async () => first.result.current.restart());
+  first.unmount();
+  const resumed = mount();
+  await waitForHydration(resumed.result);
+  expect(resumed.result.current.game.tutorialRun).toBe(2);
+  await act(async () => resumed.result.current.restart());
+  expect(resumed.result.current.game.tutorialRun).toBe(3);
+  await act(async () => resumed.result.current.restart());
+  expect(resumed.result.current.game.tutorialRun).toBeUndefined();
+});
+
+it.each([
+  [9, 3, true],
+  [10, 3, false],
+  [0, undefined, false],
+] as const)(
+  'restored turn %s, tutorial run %s: both targeted faces hinted = %s',
+  async (turn, tutorialRun, expected) => {
+    const seed = strictGameOver();
+    const game = { ...seed, turn, ...(tutorialRun ? { tutorialRun } : {}) };
+    const store = memoryStore(
+      document(game, { bestTotalScore: 0, bestFaceScores: { top: 0, left: 0, right: 0 } }),
+    );
+    const { result } = renderHook(() => useGameController({ store }));
+    await waitForHydration(result);
+    await act(async () => result.current.move('up'));
+    expect(result.current.game.turn).toBe(turn);
+    await act(async () => result.current.move('down'));
+    expect(result.current.hintedFaces).toEqual(expected ? ['left', 'right'] : []);
+    await waitFor(() => expect(result.current.hintedFaces).toEqual([]));
+  },
+);
+
 function trackedMemoryStore(
   initial: string | null = null,
 ): KeyValueStore & { writeCount(): number } {

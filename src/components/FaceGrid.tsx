@@ -18,6 +18,7 @@ const polygonPoints = (points: readonly { readonly x: number; readonly y: number
   points.map(({ x, y }) => `${x},${y}`).join(' ');
 
 interface FaceGridProps {
+  readonly hinted?: boolean;
   readonly face: FaceId;
   readonly board: BoardState;
   readonly event?: FaceTurnEvent | undefined;
@@ -29,6 +30,7 @@ interface FaceGridProps {
 // only the other faces or menu state change; no SVG geometry cache is needed.
 export const FaceGrid = memo(function FaceGrid({
   face,
+  hinted = false,
   board,
   event,
   celebrationEvent,
@@ -53,6 +55,9 @@ export const FaceGrid = memo(function FaceGrid({
         stroke={surface.grid}
         strokeWidth={1.5}
       />
+      {hinted && !board.frozen && !forceFullColor && (
+        <Polygon points={polygonPoints(facePolygon(face))} fill="#FFF0C4" opacity={0.24} />
+      )}
       {[1, 2, 3].map((row) => {
         const start = gridPoint(face, row, 0);
         const end = gridPoint(face, row, 4);

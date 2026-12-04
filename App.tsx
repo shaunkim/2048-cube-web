@@ -155,6 +155,7 @@ export default function App({ controllerDependencies }: AppProps = {}) {
                 <CubeBoard
                   state={controller.game}
                   animation={controller.animation}
+                  hintedFaces={controller.hintedFaces ?? []}
                   celebration={controller.celebration}
                 />
               </Animated.View>
